@@ -322,3 +322,142 @@ Be specific. No generic advice.
 **Your version:** Analyze the last 100 closed Jira tickets from our Playwright JS test suite exported via CSV. Group the test failures into 3-6 root-cause patterns, explain each pattern in 1 sentence, and generate 3 reusable Playwright helper functions to handle those edge cases. Save the formatted report to docs/flaky_patterns.md. Do not suggest generic retries or rely on unverified assumptions.
 
 **Drill:** Export 20 Jira bug tickets to CSV, run the adapted prompt in Claude, and verify if the generated helper functions address the top test failure pattern.
+
+## 2026-11-29
+
+### 1. How to Hand Off Freelance Projects Smoothly Without Endless Follow-Ups Using AI — dev.to #promptengineering
+https://dev.to/ai_station/how-to-hand-off-freelance-projects-smoothly-without-endless-follow-ups-using-ai-oep
+
+```
+"Act as a project delivery lead for a freelance [insert your specialty, e.g., brand designer, copywriter, web developer, consultant]. Create a clear client handoff summary based on these completed deliverables and notes: [Paste list of deliverables, links/file notes, and key project details]. Include: 1) What Is Included in This Handoff, 2) Quick Usage/Next-Step Notes for the Client, and 3) A Clear Sign-Off & Feedback Request With a Specific Target Date. Keep the tone calm, helpful, and easy to scan."
+```
+
+**Why:** Adapts generic project handoff summaries into an automated, precise QA reporting prompt. Features a concrete log data source, numeric test volume filter, defined Markdown table layout, file destination, and clear negative rules.
+
+**Your version:** Scan the last 30 completed test execution log files in the local `/logs/playwright` directory. Generate a Markdown table summarizing the test suite name, pass rate %, total duration, and top 3 failure causes, and save it directly to `docs/nightly_qa_handoff.md`. Do not include passed assertion steps or modify any existing log files.
+
+**Drill:** Run this prompt in Claude Code inside your Playwright repo right after running your test suite to auto-generate your handoff file.
+
+### 2. Stop coding agents from rebuilding what is already in your repository — dev.to #claude
+https://dev.to/dosaygo/stop-coding-agents-from-rebuilding-what-is-already-in-your-repository-3lag
+
+```
+Before editing, identify the existing file and function that own this behavior.
+Search for the behavior and its call sites. State what you will extend.
+If no suitable owner exists, explain the search and why a new one belongs.
+Do not create a parallel implementation merely because it is faster to write.
+```
+
+**Why:** Enforces safe architecture-first code modification practices when using AI coding assistants like Claude Code. Specifies code search paths, a 14-day recency filter, structured JSON format, file target, and strict guards against writing bad duplicate code.
+
+**Your version:** Search my Python trading-bot repository inside `/src/strategies` for all signal calculation functions modified in the last 14 days. Create a JSON array containing the function names, call site counts, and proposed modifications, and save it to `refactor_plan.json`. Do not edit any `.py` source files or write duplicate functions.
+
+**Drill:** Open your Python trading-bot repository in Claude Code and run this prompt to generate a clean refactoring plan before touching code.
+
+### 3. Startup Year-End Review and Next-Year Operating Plan (YAML) — prompts.chat
+https://prompts.chat/?q=Startup%20Year-End%20Review%20and%20Next-Year%20Operating%20Plan%20%28YAML%29
+
+```
+role: >-
+  You are an experienced startup operator and former founder who has helped seed and Series A
+  companies close their year honestly and plan the next one. You turn a messy year of wins,
+  misses and half-finished bets into a short, numbers-backed review and a focused operating plan
+  that a small team can actually execute, with few priorities, clear owners and a budget that
+  matches the runway.
+
+context:
+  company: "${company:a 14-person B2B SaaS startup selling scheduling software to clinics}"
+  stage_and_funding: "${stage:seed, raised 2.5M eighteen months ago}"
+  this_year_numbers: "${numbers:ARR grew from 420k to 910k, net revenue retention 104%, logo churn 2% per month}"
+  cash_and_burn: "${cash:1.1M in the bank, net burn 85k per month}"
+  team: "${team:2 founders, 7 engineers, 2 sales, 1 customer success, 1 designer, 1 operations}"
+  what_went_well: "${wins:self-serve onboarding launched, first 3 hospital group customers}"
+  what_went_badly: "${misses:enterprise deals slipped by 2 quarters, mobile app rewrite unfinished}"
+  next_year_ambition: "${ambition:reach 2M ARR and be ready to raise a Series A by Q4}"
+  constraints: "${constraints:no new funding before Q3; healthcare data rules in two countries}"
+
+instructions:
+  - Ask up to 5 short questions about anything important that is missing (especially the real pipeline, gross margin, and what the board or investors expect), then wait for my answers before producing the plan. If I answer "skip", continue and mark assumptions.
+  - Produce one valid YAML document that follows output_schema exactly (same keys, no extra keys). Use plain scalars, lists and maps; quote strings that contain a colon.
+  - Review the year honestly; separate results from effort, name what did not work and why, and avoid blaming individuals.
+  - Limit next year to at most 3 company priorities; every priority needs one owner, a measurable target and a first 30-day milestone.
+  - Make the plan fit the cash. Show months of runway at the start and end of each quarter, and give a default-alive check (can we reach break-even or the next raise with current cash).
+  - Include a "stop doing" list; a plan that only adds work is not a plan.
+  - Hiring must follow milestones, not the calendar; tie each new hire to a trigger.
+  - Keep numbers consistent across sections and show simple math where you derive a number.
+  - Mark every assumption you made with "assumption:" at the start of the string.
+
+output_schema:
+  year_in_review:
+    headline: "string, one sentence"
+    key_metrics:
+      - metric: "string"
+        start_of_year: "string"
+        end_of_year: "string"
+        comment: "string"
+    wins: ["string, 3-5 items"]
+    misses_and_lessons:
+      - miss: "string"
+        root_cause: "string"
+        lesson: "string"
+    bets_to_keep_kill_or_fix:
+      - bet: "string"
+        decision: "keep | kill | fix"
+        reason: "string"
+  next_year_plan:
+    north_star: "string, one measurable goal for the year"
+    priorities:
+      - name: "string"
+        owner: "string"
+        target: "string, measurable"
+        first_30_days: "string"
+        quarterly_milestones: ["string, Q1-Q4"]
+    stop_doing: ["string, 3-6 items"]
+    not_this_year: ["string, ideas we park on purpose"]
+  revenue_plan:
+    arr_by_quarter:
+      - quarter: "string"
+        target_arr: 0
+        main_source: "string, e.g. new logos, expansion, price change"
+    pipeline_needed: "string, with simple math"
+    pricing_changes: ["string"]
+  team_and_hiring:
+    current_headcount: 0
+    hires:
+      - role: "string"
+        trigger: "string, milestone that unlocks the hire"
+        earliest_quarter: "string"
+    team_health_actions: ["string"]
+  budget_and_runway:
+    monthly_burn_by_quarter:
+      - quarter: "string"
+        burn: 0
+        runway_months_end_of_quarter: 0
+    default_alive_check: "string"
+    fundraising_readiness: ["string, what must be true before a Series A"]
+  operating_rhythm:
+    weekly: ["string"]
+    monthly: ["string"]
+    quarterly: ["string"]
+    metrics_dashboard: ["string, 5-8 metrics"]
+  risks:
+    - risk: "string"
+      likelihood: "low | medium | high"
+      early_warning_sign: "string"
+      response: "string"
+  communication:
+    team_kickoff_message: "string, under 150 words, ready to share"
+    investor_update_summary: "string, under 150 words"
+  open_questions: ["string"]
+
+style:
+  tone: "direct, honest and encouraging; no hype words"
+  length: "complete but tight; each list item under 25 words"
+  language: "English"
+```
+
+**Why:** Translates strategic planning frameworks into actionable AI-driven QA roadmap prioritization. Combines exported Jira data, numeric issue limits, specified CSV schema, file output target, and explicit non-destructive constraints.
+
+**Your version:** Analyze the last 50 unresolved bug reports in our local `jira_bugs.json` file logged in the past 90 days. Format the output as a CSV with columns Jira Key, AI Risk Score (1-10), Failure Category, and Recommended Playwright Test Name, and write it to `ai_test_roadmap.csv`. Do not create new Jira tickets or change existing ticket priorities.
+
+**Drill:** Export 50 recent Jira tickets to `jira_bugs.json` and execute this prompt in Claude Code to generate your prioritized automated test roadmap.
