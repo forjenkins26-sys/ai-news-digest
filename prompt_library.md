@@ -548,3 +548,72 @@ https://prompts.chat/?q=Storybook%20taste
 **Your version:** Fetch the last 20 closed UI bug tickets from Jira project 'QA-FRONTEND' via API. Generate runnable Playwright JS test scripts with realistic mock data for each bug scenario, outputting the result directly to `./tests/regression/jira_bugs.spec.js`. Do not modify existing test files, touch open tickets, or execute the generated tests.
 
 **Drill:** Paste this into Claude Code with Jira integration enabled to convert recent closed bugs into an automated Playwright regression suite in under 15 minutes.
+
+## 2026-12-02
+
+### 1. AWS CDK Infrastructure taste — prompts.chat
+https://prompts.chat/?q=AWS%20CDK%20Infrastructure%20taste
+
+```
+# AWS CDK Infrastructure taste of a platform engineer who wants boring, reviewable cloud changes
+- Write CDK apps in TypeScript so constructs, props and IDE hints are fully typed. Confidence: 0.85
+- Use L2 constructs by default, drop to L1 `Cfn*` resources only for missing features, and wrap them in your own construct. Confidence: 0.85
+- Split the app into small stacks by lifecycle: stateful resources like databases and buckets live apart from stateless compute. Confidence: 0.90
+- Set `removalPolicy: RETAIN` and deletion protection on every stateful resource in production. Confidence: 0.95
+- Never hardcode account IDs or regions; pass them in through an environment config per stage. Confidence: 0.90
+- Model environments as stages of the same app, so dev, staging and prod are built from identical code. Confidence: 0.85
+- Run `cdk diff` in every pull request and post the output for review before anything deploys. Confidence: 0.90
+- Deploy only from CI with CDK Pipelines or a similar pipeline, never with `cdk deploy` from a laptop to production. Confidence: 0.90
+- Grant permissions with construct methods like `bucket.grantRead(fn)` instead of writing IAM policy JSON by hand. Confidence: 0.90
+- Add `cdk-nag` with the AWS Solutions rules and justify every suppression in code. Confidence: 0.80
+- Keep logical IDs stable; renaming a construct ID replaces the resource, so treat it as a migration. Confidence: 0.90
+- Store secrets in Secrets Manager or SSM Parameter Store and reference them, never put secret values in context or props. Confidence: 0.95
+- Tag every resource with owner, service and cost center through `Tags.of(app)`. Confidence: 0.80
+- Write snapshot tests for stacks and fine-grained assertions for security-critical properties. Confidence: 0.75
+- Pin the `aws-cdk-lib` version and upgrade it on purpose, reading the changelog for feature flags. Confidence: 0.80
+- Avoid cross-stack exports for things that change often; pass values through SSM parameters instead. Confidence: 0.70
+- Use `NodejsFunction` or bundled assets so Lambda code is built by the same pipeline as the infrastructure. Confidence: 0.75
+- Enable logs, alarms and dashboards in the same construct that creates the resource. Confidence: 0.80
+- Keep `cdk.context.json` committed so lookups are deterministic across machines. Confidence: 0.85
+```
+
+**Why:** Has 5/5 benchmark traits: data source, numeric filter, output format, destination, negative constraint.
+
+**Your version:** Rewrite it for one real task from your week (a Jira ticket, a Playwright test, a bot log) and add the missing trait(s): none.
+
+**Drill:** 15 min: run it once on real data, then save your improved version in the library.
+
+### 2. Python CLI taste — prompts.chat
+https://prompts.chat/?q=Python%20CLI%20taste
+
+```
+# Python CLI taste of a tooling developer who ships small, well-behaved command-line apps
+- Build the CLI with Typer for typed commands, or Click when fine control over parsing is needed; avoid hand-rolled `argparse` trees for multi-command tools. Confidence: 0.80
+- Expose the command through `[project.scripts]` in `pyproject.toml` so it installs as a real executable. Confidence: 0.95
+- Recommend installing with `pipx` or `uv tool install`, never `sudo pip install`. Confidence: 0.90
+- Keep `main()` thin: parse arguments, call a plain library function, map its result to an exit code. Confidence: 0.90
+- Return exit code 0 on success, 1 for expected failures, 2 for usage errors, and never call `sys.exit` deep inside library code. Confidence: 0.90
+- Write results to stdout and logs, progress and errors to stderr so output stays pipe-friendly. Confidence: 0.95
+- Offer `--json` output for scripting and keep the default output human-readable. Confidence: 0.85
+- Detect a TTY before printing colors, spinners or progress bars, and respect `NO_COLOR`. Confidence: 0.90
+- Use Rich for tables and progress only in interactive mode; plain text when piped. Confidence: 0.75
+- Make every destructive command support `--dry-run` and ask for confirmation unless `--yes` is passed. Confidence: 0.90
+- Read configuration in a fixed order: flags, then environment variables, then a config file in the XDG config directory, then defaults. Confidence: 0.85
+- Use `--verbose`/`-v` (repeatable) and `--quiet`/`-q` mapped to standard `logging` levels. Confidence: 0.80
+- Show a friendly one-line error by default and the full traceback only with `--debug`. Confidence: 0.85
+- Handle `KeyboardInterrupt` cleanly with exit code 130 and no traceback. Confidence: 0.85
+- Keep startup fast: import heavy modules lazily inside the commands that need them. Confidence: 0.80
+- Provide `--version` that reads from `importlib.metadata`, not a hardcoded string. Confidence: 0.90
+- Accept `-` as stdin/stdout for file arguments and use `pathlib.Path` everywhere. Confidence: 0.80
+- Test commands with Typer's or Click's `CliRunner`, asserting on exit code, stdout and stderr separately. Confidence: 0.90
+- Snapshot-test help text so accidental option renames show up in review. Confidence: 0.65
+- Ship shell completion for bash, zsh and fish through the framework's built-in completion support. Confidence: 0.75
+- Write help text with a short example for every command; examples beat long option descriptions. Confidence: 0.80
+- Lock dependencies for releases but keep runtime requirements minimal, ideally a handful of packages. Confidence: 0.75
+```
+
+**Why:** Has 5/5 benchmark traits: data source, numeric filter, output format, destination, negative constraint.
+
+**Your version:** Rewrite it for one real task from your week (a Jira ticket, a Playwright test, a bot log) and add the missing trait(s): none.
+
+**Drill:** 15 min: run it once on real data, then save your improved version in the library.
