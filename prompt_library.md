@@ -617,3 +617,50 @@ https://prompts.chat/?q=Python%20CLI%20taste
 **Your version:** Rewrite it for one real task from your week (a Jira ticket, a Playwright test, a bot log) and add the missing trait(s): none.
 
 **Drill:** 15 min: run it once on real data, then save your improved version in the library.
+
+## 2026-12-03
+
+### 1. Prompt Engineering Explained: From "Just Ask AI" to Mastering the Art of Prompts 🚀 — dev.to #promptengineering
+https://dev.to/rishikeshvedpathak/prompt-engineering-explained-from-just-ask-ai-to-mastering-the-art-of-prompts-c84
+
+```
+You are a senior customer experience analyst at an e-commerce company. You care about spotting issues that could cause customers to leave.
+Context: We sell handmade ceramics. Fragile items often break in transit, and we recently switched courier partners.
+Classify the sentiment of the customer message below as Positive, Negative, or Mixed.
+First, think step by step:
+1. List what the customer is happy about.
+2. List what the customer is unhappy about.
+3. Decide which outweighs the other, or whether both matter.
+Then give the final answer on a new line starting with "Sentiment:".
+Constraints: Keep the reasoning under 60 words. Do not suggest compensation or refunds.
+Message: "My order arrived two days late and the box was damaged, but the support agent who helped me was wonderful."
+```
+
+**Why:** Has 3/5 benchmark traits: numeric filter, output format, negative constraint.
+
+**Your version:** Rewrite it for one real task from your week (a Jira ticket, a Playwright test, a bot log) and add the missing trait(s): data source, destination.
+
+**Drill:** 15 min: run it once on real data, then save your improved version in the library.
+
+### 2. How I Write Prompts That Actually Work in Production - By Gopi Gugan — dev.to #promptengineering
+https://dev.to/gopigugan/how-i-write-prompts-that-actually-work-in-production-by-gopi-gugan-1ce9
+
+```
+SYSTEM_PROMPT = """You are a support-ticket triage assistant.
+Summarize the ticket below in two sentences and assign a priority.
+Rules:
+- Priority is one of: low, medium, high.
+- Never invent ticket numbers, dates, or customer names.
+- If the ticket lacks enough detail, set priority to "medium"
+ and add "needs-more-info": true.
+- Respond with JSON only, no extra text.
+Ticket:
+{ticket_text}
+"""
+```
+
+**Why:** Has 3/5 benchmark traits: data source, output format, negative constraint.
+
+**Your version:** Rewrite it for one real task from your week (a Jira ticket, a Playwright test, a bot log) and add the missing trait(s): numeric filter, destination.
+
+**Drill:** 15 min: run it once on real data, then save your improved version in the library.
