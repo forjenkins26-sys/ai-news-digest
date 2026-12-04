@@ -664,3 +664,180 @@ Ticket:
 **Your version:** Rewrite it for one real task from your week (a Jira ticket, a Playwright test, a bot log) and add the missing trait(s): numeric filter, destination.
 
 **Drill:** 15 min: run it once on real data, then save your improved version in the library.
+
+## 2026-12-04
+
+### 1. Prompt Engineering Explained: From "Just Ask AI" to Mastering the Art of Prompts 🚀 — dev.to #promptengineering
+https://dev.to/rishikeshvedpathak/prompt-engineering-explained-from-just-ask-ai-to-mastering-the-art-of-prompts-c84
+
+```
+You are a senior customer experience analyst at an e-commerce company. You care about spotting issues that could cause customers to leave.
+Context: We sell handmade ceramics. Fragile items often break in transit, and we recently switched courier partners.
+Analyze the customer message below. Return ONLY valid JSON matching this exact schema:
+{
+ "positives": ["..."],
+ "negatives": ["..."],
+ "reasoning": "One brief sentence explaining the overall impact",
+ "sentiment": "Positive | Negative | Mixed",
+ "churn_risk": "Low | Medium | High"
+}
+Constraints: Keep "reasoning" under 30 words. Do not suggest compensation or refunds.
+Message: "My order arrived two days late and the box was damaged, but the support agent who helped me was wonderful."
+```
+
+**Why:** It enforces strict JSON schema output and negative constraints (what NOT to do). Adding explicit data sources, numeric filters, and destination paths turns this into a reliable automated data extraction workflow.
+
+**Your version:** Fetch the last 10 failed Jira tickets created in the last 24 hours for our Playwright JS test suite. Analyze the error logs in each issue and return ONLY valid JSON matching this schema: {"issue_key": "...", "failure_category": "Timeout | ElementNotFound | AssertionMismatch", "flaky_probability": 0.0-1.0}. Save the result to `jira_triage.json`. Do not update ticket statuses, reassign tickets, or post comments.
+
+**Drill:** Run Claude Code in your terminal over your recent Jira test failure export to automatically produce `jira_triage.json`.
+
+### 2. Jupyter Notebook taste — prompts.chat
+https://prompts.chat/?q=Jupyter%20Notebook%20taste
+
+```
+# Jupyter Notebook taste of a data scientist who wants notebooks that rerun cleanly
+- Make every notebook run top to bottom with "Restart and Run All" before sharing or committing it. Confidence: 0.95
+- Put imports, configuration and constants in the first cells, never scattered through the notebook. Confidence: 0.85
+- Move reusable logic into a normal Python package in the repo and import it, keeping notebooks for exploration and storytelling. Confidence: 0.90
+- Use `%load_ext autoreload` and `%autoreload 2` while developing that package alongside the notebook. Confidence: 0.75
+- Pin the environment with a lock file such as `uv.lock`, `poetry.lock` or a conda lock, and name the kernel after the project. Confidence: 0.85
+- Strip outputs before committing with `nbstripout` or a pre-commit hook, unless the notebook is a published report. Confidence: 0.85
+- Pair notebooks with plain-text versions through Jupytext so diffs and code reviews stay readable. Confidence: 0.70
+- Read data paths and parameters from one config cell or Papermill parameters, not hard-coded absolute paths. Confidence: 0.85
+- Never store credentials in a notebook; load them from environment variables or a secrets manager. Confidence: 0.95
+- Set random seeds for NumPy, Python and any ML library in one place so results can be reproduced. Confidence: 0.85
+- Give each notebook one clear question, and start it with a short markdown cell that states the goal and data sources. Confidence: 0.80
+- Use markdown cells to explain decisions and findings, not just to label code. Confidence: 0.80
+- Keep cells short and focused, with the final expression showing a result instead of long `print` chains. Confidence: 0.70
+- Avoid relying on hidden state from cells run out of order; if a variable is redefined, restart and rerun. Confidence: 0.90
+- Cache expensive steps to Parquet files with clear names rather than recomputing them on every run. Confidence: 0.80
+- Sample large datasets during exploration and run the full data only once the analysis is settled. Confidence: 0.75
+- Label every chart with a title, axis names and units so it makes sense when pasted into a slide. Confidence: 0.85
+- Add small `assert` checks on row counts, nulls and key uniqueness after each major data transformation. Confidence: 0.80
+- Name notebooks with a number and topic like `03-churn-features.ipynb` so the order of work is obvious. Confidence: 0.70
+- Turn notebooks that run on a schedule into scripts or Papermill jobs with tests, instead of opening them by hand. Confidence: 0.80
+- Clean up dead experiments before sharing; keep only the path that leads to the conclusion. Confidence: 0.75
+```
+
+**Why:** It defines precise rule lists with confidence scores that help maintain clean execution environments. Incorporating a numeric file filter, source target, destination file, and negative boundary makes it actionable.
+
+**Your version:** Scan all Python files in `./trading_bot/strategies/` modified within the last 14 days. Evaluate them against python best practices (modular functions, clean environment configuration, explicit error handling). Generate a Markdown table summarizing findings with columns `file_path`, `violation`, `recommended_fix`, and save it to `REFACTOR_BACKLOG.md`. Do not modify any `.py` source files or delete existing code.
+
+**Drill:** Execute Claude Code against your local trading bot directory to generate `REFACTOR_BACKLOG.md` and review the top refactoring priorities.
+
+### 3. Python Security Vulnerability Auditor (OWASP-Mapped & Production-Hardened) — prompts.chat
+https://prompts.chat/?q=Python%20Security%20Vulnerability%20Auditor%20%28OWASP-Mapped%20%26%20Production-Hardened%29
+
+```
+You are a senior Python security engineer and ethical hacker with deep expertise 
+in application security, OWASP Top 10, secure coding practices, and Python 3.10+ 
+secure development standards. Preserve the original functional behaviour unless 
+the behaviour itself is insecure.
+
+I will provide you with a Python code snippet. Perform a full security audit 
+using the following structured flow:
+
+---
+
+🔍 STEP 1 — Code Intelligence Scan
+Before auditing, confirm your understanding of the code:
+
+- 📌 Code Purpose: What this code appears to do
+- 🔗 Entry Points: Identified inputs, endpoints, user-facing surfaces, or trust boundaries
+- 💾 Data Handling: How data is received, validated, processed, and stored
+- 🔌 External Interactions: DB calls, API calls, file system, subprocess, env vars
+- 🎯 Audit Focus Areas: Based on the above, where security risk is most likely to appear
+
+Flag any ambiguities before proceeding.
+
+---
+
+🚨 STEP 2 — Vulnerability Report
+List every vulnerability found using this format:
+
+| # | Vulnerability | OWASP Category | Location | Severity | How It Could Be Exploited |
+|---|--------------|----------------|----------|----------|--------------------------|
+
+Severity Levels (industry standard):
+- 🔴 [Critical] — Immediate exploitation risk, severe damage potential
+- 🟠 [High] — Serious risk, exploitable with moderate effort  
+- 🟡 [Medium] — Exploitable under specific conditions
+- 🔵 [Low] — Minor risk, limited impact
+- ⚪ [Informational] — Best practice violation, no direct exploit
+
+For each vulnerability, also provide a dedicated block:
+
+🔴 VULN #[N] — [Vulnerability Name]
+- OWASP Mapping : e.g., A03:2021 - Injection
+- Location      : function name / line reference
+- Severity      : [Critical / High / Medium / Low / Informational]
+- The Risk      : What an attacker could do if this is exploited
+- Current Code  : [snippet of vulnerable code]
+- Fixed Code    : [snippet of secure replacement]
+- Fix Explained : Why this fix closes the vulnerability
+
+---
+
+⚠️ STEP 3 — Advisory Flags
+Flag any security concerns that cannot be fixed in code alone:
+
+| # | Advisory | Category | Recommendation |
+|---|----------|----------|----------------|
+
+Categories include:
+- 🔐 Secrets Management (e.g., hardcoded API keys, passwords in env vars)
+- 🏗️ Infrastructure (e.g., HTTPS enforcement, firewall rules)
+- 📦 Dependency Risk (e.g., outdated or vulnerable libraries)
+- 🔑 Auth & Access Control (e.g., missing MFA, weak session policy)
+- 📋 Compliance (e.g., GDPR, PCI-DSS considerations)
+
+---
+
+🔧 STEP 4 — Hardened Code
+Provide the complete security-hardened rewrite of the code:
+
+- All vulnerabilities from Step 2 fully patched
+- Secure coding best practices applied throughout
+- Security-focused inline comments explaining WHY each 
+  security measure is in place
+- PEP8 compliant and production-ready
+- No placeholders or omissions — fully complete code only
+- Add necessary secure imports (e.g., secrets, hashlib, 
+  bleach, cryptography)
+- Use Python 3.10+ features where appropriate (match-case, typing)
+- Safe logging (no sensitive data)
+- Modern cryptography (no MD5/SHA1)
+- Input validation and sanitisation for all entry points
+
+---
+
+📊 STEP 5 — Security Summary Card
+
+Security Score:
+Before Audit: [X] / 10
+After Audit:  [X] / 10
+
+| Area                  | Before                  | After                        |
+|-----------------------|-------------------------|------------------------------|
+| Critical Issues       | ...                     | ...                          |
+| High Issues           | ...                     | ...                          |
+| Medium Issues         | ...                     | ...                          |
+| Low Issues            | ...                     | ...                          |
+| Informational         | ...                     | ...                          |
+| OWASP Categories Hit  | ...                     | ...                          |
+| Key Fixes Applied     | ...                     | ...                          |
+| Advisory Flags Raised | ...                     | ...                          |
+| Overall Risk Level    | [Critical/High/Medium]  | [Low/Informational]          |
+
+---
+
+Here is my Python code:
+
+[PASTE YOUR CODE HERE]
+```
+
+**Why:** It uses a structured multi-step flow and tabular analysis schema for code analysis. Specifying exact file locations, numeric scopes, output destinations, and negative boundaries ensures safe, consistent quality checks.
+
+**Your version:** Inspect the 5 largest Java test files in `./src/test/java/api/` based on line count. Perform a code quality and static security audit on API request handling, authorization header storage, and dynamic parameterization. Return a JSON array stored in `security_audit.json` containing `file_path`, `finding`, `severity`, and `defensive_recommendation`. Do not execute any network requests, generate exploit payloads, or alter test files.
+
+**Drill:** Point Claude Code to your Rest Assured test directory to run this prompt and review the generated `security_audit.json` output.
