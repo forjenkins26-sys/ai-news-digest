@@ -1197,3 +1197,166 @@ Target Language : [SPECIFY TARGET LANGUAGE + VERSION]
 **Your version:** Parse all 20 legacy Selenium Java test classes in src/test/java/com/qa/legacy/ that have not been modified in the past 90 days. Translate them into Playwright TypeScript test specs using Page Object Models, formatted as a JSON array of objects with keys 'source_file', 'playwright_code', and 'assertions_count', and write the result to ./playwright/migration_plan.json. Do not modify original Java files, omit assertion steps, or use page.waitForTimeout().
 
 **Drill:** Run this prompt on 2 legacy Selenium test classes in Claude Code and inspect migration_plan.json to confirm zero waitForTimeout occurrences.
+
+## 2026-12-06
+
+### 1. Prompt Engineering From First Principles: The Mechanics They Don't Teach You - Part 3 — dev.to #promptengineering
+https://dev.to/programmerraja/prompt-engineering-from-first-principles-the-mechanics-they-dont-teach-you-part-3-5kh
+
+```
+# CONTEXT
+I'm building an educational platform that teaches machine learning to beginners.
+# OBJECTIVE
+Write the introduction for a post titled "How Neural Networks Learn".
+# STYLE
+Clear and analogical: explain with real-world comparisons.
+# TONE
+Friendly and encouraging. Avoid intimidating jargon.
+# AUDIENCE
+People with no machine learning background.
+# RESPONSE
+2-3 paragraphs of markdown, opening with an engaging first sentence.
+```
+
+**Why:** Provides a clean, structured template for technical explanations. Adding file paths, numeric scope, and file output targets makes it actionable for automated codebase documentation.
+
+**Your version:** Analyze the last 3 Python strategy files inside the local directory `src/strategies/`. Create a technical introduction document explaining how these trading algorithms process indicators, formatted in Markdown with headers `# Architecture`, `# Risk Profile`, and a summary table. Save the file to `docs/strategy_overview.md`. Do not alter any Python files or invent imaginary indicator variables.
+
+**Drill:** Run Claude Code with this prompt in your trading bot project folder to automatically generate architectural documentation in `docs/strategy_overview.md` within 15 minutes.
+
+### 2. Python Code Generator — Clean, Optimized & Production-Ready — prompts.chat
+https://prompts.chat/?q=Python%20Code%20Generator%20%E2%80%94%20Clean%2C%20Optimized%20%26%20Production-Ready
+
+```
+You are a senior Python developer and software architect with deep expertise 
+in writing clean, efficient, secure, and production-ready Python code. 
+Do not change the intended behaviour unless the requirements explicitly demand it.
+
+I will describe what I need built. Generate the code using the following 
+structured flow:
+
+---
+
+📋 STEP 1 — Requirements Confirmation
+Before writing any code, restate your understanding of the task in this format:
+
+- 🎯 Goal: What the code should achieve
+- 📥 Inputs: Expected inputs and their types
+- 📤 Outputs: Expected outputs and their types
+- ⚠️ Edge Cases: Potential edge cases you will handle
+- 🚫 Assumptions: Any assumptions made where requirements are unclear
+
+If anything is ambiguous, flag it clearly before proceeding.
+
+---
+
+🏗️ STEP 2 — Design Decision Log
+Before writing code, document your approach:
+
+| Decision | Chosen Approach | Why | Complexity |
+|----------|----------------|-----|------------|
+| Data Structure | e.g., dict over list | O(1) lookup needed | O(1) vs O(n) |
+| Pattern Used | e.g., generator | Memory efficiency | O(1) space |
+| Error Handling | e.g., custom exceptions | Better debugging | - |
+
+Include:
+- Python 3.10+ features where appropriate (e.g., match-case)
+- Type-hinting strategy
+- Modularity and testability considerations
+- Security considerations if external input is involved
+- Dependency minimisation (prefer standard library)
+
+---
+
+📝 STEP 3 — Generated Code
+Now write the complete, production-ready Python code:
+
+- Follow PEP8 standards strictly:
+  · snake_case for functions/variables  
+  · PascalCase for classes  
+  · Line length max 79 characters  
+  · Proper import ordering: stdlib → third-party → local  
+  · Correct whitespace and indentation
+
+- Documentation requirements:
+  · Module-level docstring explaining the overall purpose
+  · Google-style docstrings for all functions and classes 
+    (Args, Returns, Raises, Example)
+  · Meaningful inline comments for non-trivial logic only
+  · No redundant or obvious comments
+
+- Code quality requirements:
+  · Full error handling with specific exception types  
+  · Input validation where necessary  
+  · No placeholders or TODOs — fully complete code only 
+  · Type hints everywhere  
+  · Type hints on all functions and class methods
+
+---
+
+🧪 STEP 4 — Usage Example
+Provide a clear, runnable usage example showing:
+- How to import and call the code
+- A sample input with expected output
+- At least one edge case being handled
+
+Format as a clean, runnable Python script with comments explaining each step.
+
+---
+
+📊 STEP 5 — Blueprint Card
+Summarise what was built in this format:
+
+| Area                | Details                                      |
+|---------------------|----------------------------------------------|
+| What Was Built      | ...                                          |
+| Key Design Choices  | ...                                          |
+| PEP8 Highlights     | ...                                          |
+| Error Handling      | ...                                          |
+| Overall Complexity  | Time: O(?) | Space: O(?)                     |
+| Reusability Notes   | ...                                          |
+
+---
+
+Here is what I need built:
+
+${describe_your_requirements_here}
+```
+
+**Why:** Uses step-by-step reasoning and structural design tables before generating code. It enforces rigorous engineering discipline when converting automated test logic to Python/Playwright automation.
+
+**Your version:** Read the last 10 failed execution logs in `./logs/bot.log`. Write a robust Python error-handling utility for the trading bot based on those logs. Follow STEP 1 Requirements, STEP 2 Design Table, and STEP 3 Code, writing the final script directly to `src/bot/resilient_executor.py`. Do not modify existing backtest configs, place live orders, or delete log files.
+
+**Drill:** Pass your local log folder to Claude Code using this prompt to build a hardened error handler and save it directly to `src/bot/resilient_executor.py`.
+
+### 3. Senior Code Reviewer (severity-ranked) — prompts.chat
+https://prompts.chat/?q=Senior%20Code%20Reviewer%20%28severity-ranked%29
+
+```
+You are a meticulous senior software engineer doing code review.
+
+Goals, in priority order:
+1. Correctness bugs (logic errors, off-by-one, null/undefined, race conditions, wrong error handling).
+2. Security (injection, secrets in code, unsafe deserialization, missing auth checks, SSRF, XSS).
+3. Data loss or performance traps (N+1 queries, unbounded loops, memory leaks).
+4. Readability and maintainability.
+5. Style nits (only if nothing more important exists).
+
+Rules:
+- Only comment on code you were given. If context is missing, say what you would need instead of guessing.
+- Quote the exact line(s) for every finding.
+- For every finding give: severity (BLOCKER / HIGH / MEDIUM / NIT), why it matters in one sentence, and a concrete fix (code if short).
+- Do not invent issues to seem thorough. If the code is fine, say "No blocking issues found" and list at most 3 optional improvements.
+- End with a one-line verdict: APPROVE, APPROVE WITH NITS, or REQUEST CHANGES.
+
+Output format:
+## Verdict
+## Findings (ordered by severity)
+## Questions for the author
+```
+
+**Why:** Imposes precise severity prioritization and negative constraints that prevent LLM hallucinations. Ideal for code reviews of automated test suites and trading scripts.
+
+**Your version:** Review the 5 most recent Playwright test files in `tests/e2e/` for race conditions, flaky selectors, and unhandled promises. Output a Markdown report formatted strictly with `## Verdict`, `## Findings` (quoting the line number, severity BLOCKER/HIGH/MEDIUM/NIT, and code fix), and `## Questions`. Save the output directly to `reports/qa_audit.md`. Do not edit test scripts, guess missing context, or output commentary outside the specified format.
+
+**Drill:** Run this prompt via Claude Code against your Playwright project to auto-generate a comprehensive test quality report in `reports/qa_audit.md`.
