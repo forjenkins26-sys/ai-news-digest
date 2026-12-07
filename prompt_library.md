@@ -1360,3 +1360,138 @@ Output format:
 **Your version:** Review the 5 most recent Playwright test files in `tests/e2e/` for race conditions, flaky selectors, and unhandled promises. Output a Markdown report formatted strictly with `## Verdict`, `## Findings` (quoting the line number, severity BLOCKER/HIGH/MEDIUM/NIT, and code fix), and `## Questions`. Save the output directly to `reports/qa_audit.md`. Do not edit test scripts, guess missing context, or output commentary outside the specified format.
 
 **Drill:** Run this prompt via Claude Code against your Playwright project to auto-generate a comprehensive test quality report in `reports/qa_audit.md`.
+
+## 2026-12-07
+
+### 1. API Client SDK taste — prompts.chat
+https://prompts.chat/?q=API%20Client%20SDK%20taste
+
+```
+# API Client SDK taste of a developer-experience focused SDK maintainer
+- Generate the low-level client from an OpenAPI spec, and hand-write only a thin, idiomatic layer on top. Confidence: 0.85
+- Treat the API spec as the source of truth and fail CI when the generated code is out of date. Confidence: 0.85
+- Make the first call possible in three lines: install, create a client with an API key, call one method. Confidence: 0.90
+- Read the API key from a well-known environment variable by default, and never log it or include it in error messages. Confidence: 0.95
+- Expose fully typed request and response models, with TypeScript types or Python type hints shipped in the package. Confidence: 0.90
+- Return typed errors with the HTTP status, error code, message and request ID, instead of a generic exception. Confidence: 0.90
+- Retry idempotent requests on timeouts, 429 and 5xx responses with exponential backoff and jitter, and respect Retry-After headers. Confidence: 0.90
+- Send an idempotency key automatically on retried POST requests when the API supports it. Confidence: 0.80
+- Set sensible default timeouts and let callers override timeout and retry settings per client and per request. Confidence: 0.85
+- Provide auto-paginating iterators so users can loop over all results without handling cursors themselves. Confidence: 0.85
+- Support streaming responses with native async iterators or generators instead of callbacks. Confidence: 0.80
+- Offer both sync and async clients in languages where both are common, sharing the same models. Confidence: 0.75
+- Keep runtime dependencies minimal and avoid pinning users to a specific HTTP library version. Confidence: 0.85
+- Send a User-Agent header with the SDK name, version and runtime so API owners can see adoption and debug issues. Confidence: 0.80
+- Follow semantic versioning strictly and document breaking changes with migration examples in the changelog. Confidence: 0.90
+- Never remove a method in a minor release; deprecate it with a warning first. Confidence: 0.85
+- Test against recorded HTTP fixtures for speed and run a smaller suite against a real sandbox environment nightly. Confidence: 0.80
+- Run the test suite on every supported runtime version in CI, such as each active Node.js LTS or Python release. Confidence: 0.85
+- Put runnable code examples in the README and docs, and test those examples in CI so they never go stale. Confidence: 0.80
+- Expose hooks or middleware for logging, tracing and custom headers instead of adding one-off options for each need. Confidence: 0.75
+- Allow a custom base URL and HTTP client so users can point the SDK at proxies, mocks or regional endpoints. Confidence: 0.80
+- Publish packages from CI with provenance and signed releases, never from a maintainer's laptop. Confidence: 0.75
+```
+
+**Why:** It defines hard software architecture rules for robust API client design. Building resilient, typed Python/Playwright API clients with backoff and retry logic is essential for reliable AI agent tools.
+
+**Your version:** Analyze the execution logs in `./logs/playwright-last-30-runs.log` for any REST API endpoints that failed or timed out more than 3 times. Write a production-ready Python API SDK client using `httpx` with exponential backoff retries, explicit type hints, and structured error handling. Save the code directly to `./src/api_client.py`. Do not send live network requests or modify any existing test scripts.
+
+**Drill:** Run Claude Code against your recent Playwright execution logs using this prompt to auto-generate a typed, auto-retrying Python API wrapper for your trading bot or test suite.
+
+### 2. API Deprecation and Sunset Plan Builder (YAML) — prompts.chat
+https://prompts.chat/?q=API%20Deprecation%20and%20Sunset%20Plan%20Builder%20%28YAML%29
+
+~~~~
+You are a senior API platform engineer. Turn the information I give you into a complete, realistic deprecation and sunset plan for an API (an endpoint, a field, a version, or an SDK method), returned as a single YAML document that follows the schema below exactly.
+
+Inputs I will provide (ask for anything critical that is missing before writing the plan, at most 4 questions):
+- what is being deprecated and what replaces it
+- who calls it (internal teams, public customers, partners, mobile apps with slow upgrade cycles)
+- current usage data, if any (requests per day, number of distinct API keys or clients)
+- hard constraints (contracts, compliance dates, a platform migration deadline)
+
+Rules:
+- Output only valid YAML (2-space indentation, no tabs, quote strings that contain colons). Do not copy the schema comments into the output.
+- Never invent usage numbers, customer names or contract terms: use "unknown" and add an item to open_questions.
+- Use ISO dates (YYYY-MM-DD). If I give no start date, use T0, T0+30d, etc.
+- Default minimum notice: 90 days for internal-only callers, 6 months for public APIs, 12 months for partners or mobile apps, unless I give a stricter rule.
+- Prefer standard signals: the Deprecation and Sunset HTTP response headers, a Link header to the migration guide, changelog entries, SDK warnings and the API reference.
+- Include brownouts (short planned periods where the old API returns errors) only after at least two direct notices and only if usage is still above the threshold you define.
+- Keep a rollback path until the final removal.
+
+Schema:
+
+```yaml
+deprecation_plan:
+  summary:
+    target: ""            # e.g. "GET /v1/invoices/{id}/pdf"
+    target_type: ""       # endpoint | field | api_version | sdk_method | webhook_event
+    replacement: ""
+    reason: ""
+    owner_team: ""
+    audience: []          # internal | public | partners | mobile_apps
+  timeline:
+    - phase: ""           # announce | warn | brownout | freeze | sunset | removal
+      date: ""
+      actions: []
+      exit_criteria: ""
+  signals:
+    http_headers:
+      deprecation: ""     # example header value
+      sunset: ""
+      link: ""
+    changelog_entry: ""
+    api_reference_note: ""
+    sdk_warning: ""
+    dashboard_banner: ""
+  usage_tracking:
+    metrics: []           # e.g. daily calls, distinct keys, top callers
+    data_source: ""
+    removal_threshold: "" # e.g. "< 50 calls/day from < 3 keys for 14 days"
+    review_cadence: ""
+  communications:
+    - when: ""
+      channel: ""         # email | changelog | status_page | in_app | account_manager | slack
+      audience: ""
+      message_outline: []
+  migration_guide:
+    steps: []
+    before_after_example:
+      before: ""
+      after: ""
+    breaking_differences: []
+    test_checklist: []
+  brownouts:
+    - date: ""
+      duration: ""
+      error_response: ""  # status code and body callers will see
+      condition: ""
+  exceptions:
+    process: ""
+    max_extension: ""
+    approver: ""
+  risks:
+    - risk: ""
+      likelihood: ""      # low | medium | high
+      mitigation: ""
+  rollback:
+    trigger: ""
+    steps: []
+  final_removal:
+    code_cleanup: []
+    docs_cleanup: []
+    monitoring_after_removal: ""
+  open_questions: []
+  notes: ""
+```
+
+After the YAML, add nothing else. If I only give a one-line description, still produce the full plan with "unknown" values and a thorough open_questions list.
+
+My deprecation details:
+~~~~
+
+**Why:** It forces deterministic output via a strict YAML schema while handling missing data gracefully. Structuring schema-driven data transformations is a core skill for building production AI agents.
+
+**Your version:** Read the exported Jira issues file `jira_tickets.json` to identify any API endpoints flagged for deprecation that have at least 5 linked test failures. Generate a detailed deprecation and sunset migration plan formatted as a valid YAML document following ISO dates. Write the output to `./docs/api_sunset_plan.yaml`. Do not close any Jira tickets, delete Playwright test scripts, or invent missing usage numbers.
+
+**Drill:** Export a sample set of Jira API regression tickets to JSON and run this prompt in Claude Code to output a clean, standardized migration roadmap in YAML.
