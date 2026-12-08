@@ -1,5 +1,11 @@
 # HANDOVER — "Steal This Prompt" daily email job
 
+> ## ⛔ STOPPED FOREVER — 09-Dec-2026, owner's order
+> The owner asked to stop this email permanently. The workflow is `disabled_manually`.
+> **Do NOT re-enable, dispatch or rebuild it**, and ignore the runbook row about re-enabling.
+> Only the owner can reverse this, by asking explicitly. Code and library are kept for reference only.
+
+
 **For:** any AI agent taking over or sharing this job (written for the owner's Muse agent).
 **Written:** 26-Nov-2026 by Claude Code. **Owner decides** who runs it; Claude still co-owns it until told otherwise.
 **Self-contained:** you need nothing from the chat that produced it. Every fact below was checked with a tool on 26-Nov-2026.
@@ -112,3 +118,4 @@ Known-normal today: `Excellent AI Prompts FAIL HTTPError 403` (Substack blocks G
 |---|---|---|---|
 | 26-Nov-2026 | Claude Code | Job built, tests, workflow, first manual run green | 4f5d718, 15cd9df (bot) |
 | 26-Nov-2026 | Claude Code | This handover added | (this commit) |
+| 09-Dec-2026 | Claude Code | STOPPED forever on owner's order: `gh workflow disable steal_prompt.yml` → `disabled_manually` | (this commit) |

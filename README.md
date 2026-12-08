@@ -49,7 +49,7 @@ What to do*. Free tier. No key = still works.
 
 ---
 
-# 🧠 Steal This Prompt (second daily email, 08:15 IST)
+# 🧠 Steal This Prompt — ⛔ STOPPED 09-Dec-2026 (workflow disabled on the owner's request)
 
 `steal_this_prompt.py` + `.github/workflows/steal_prompt.yml`. Spec: `STEAL_THIS_PROMPT_SPEC.md`.
 

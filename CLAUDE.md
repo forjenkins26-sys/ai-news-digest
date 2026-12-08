@@ -68,7 +68,7 @@ python ai_news_digest.py
 Naukri job bot is a **separate** local project at `D:\My AI Automation Building\NaukriBot`. Shares nothing except
 both send via Gmail.
 
-## Second job: Steal This Prompt (added 26-Nov-2026)
+## Second job: Steal This Prompt (added 26-Nov-2026) — ⛔ STOPPED FOREVER 09-Dec-2026 (owner's order; workflow disabled_manually; never re-enable unless the owner asks)
 
 - `steal_this_prompt.py` (single file) + `.github/workflows/steal_prompt.yml` (cron `45 2 * * *` = 08:15 IST,
   `permissions: contents: write`). Spec = `STEAL_THIS_PROMPT_SPEC.md`; blindspot pass = `blindspot.md`.
