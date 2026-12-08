@@ -1495,3 +1495,108 @@ My deprecation details:
 **Your version:** Read the exported Jira issues file `jira_tickets.json` to identify any API endpoints flagged for deprecation that have at least 5 linked test failures. Generate a detailed deprecation and sunset migration plan formatted as a valid YAML document following ISO dates. Write the output to `./docs/api_sunset_plan.yaml`. Do not close any Jira tickets, delete Playwright test scripts, or invent missing usage numbers.
 
 **Drill:** Export a sample set of Jira API regression tickets to JSON and run this prompt in Claude Code to output a clean, standardized migration roadmap in YAML.
+
+## 2026-12-08
+
+### 1. How to Write a Reusable Prompt Template: Role, Task, Variables, Constraints, Output Format, Self-Check — dev.to #promptengineering
+https://dev.to/gregorek/how-to-write-a-reusable-prompt-template-role-task-variables-constraints-output-format-1176
+
+```
+You are an experienced project manager who writes short, factual
+status updates for busy stakeholders.
+Task: write this week's status update for [Project name],
+addressed to [Audience].
+Constraints:
+- Use only the information in the notes below. Do not invent dates,
+ numbers or names.
+- If something important is missing (a date, an owner, a decision),
+ write [to confirm] instead of guessing.
+- Tone: [Tone], neutral, no hype.
+- Max 180 words in total.
+Output format:
+- Subject line (max 60 characters)
+- "Done": 1-4 bullet points
+- "Next": 1-4 bullet points, each with an owner if the notes name one
+- "Risks / decisions needed": 0-3 bullet points
+Self-check before answering:
+1. Every bullet is supported by the notes.
+2. All length limits are respected.
+3. Every missing fact is marked [to confirm].
+Fix any problem, then output only the final update.
+Notes for this week:
+[What happened this week]
+```
+
+**Why:** Uses strict factual constraints and self-check verification steps to eliminate AI hallucinations. Perfect for turning messy test run outputs or Jira tickets into structured status reports.
+
+**Your version:** Extract all bug reports from my Jira project board 'QA-AUTOMATION' updated in the last 7 days with priority 'High' or 'Blocker'. Generate a Markdown status report detailing recurring failure patterns and root causes, formatted into three sections: Completed Fixes, Ongoing Investigations, and Blockers. Write the final output to 'reports/sprint_qa_summary.md'. Do not change Jira ticket statuses, do not assign tickets to unlisted team members, and write '[Needs Triage]' for missing root causes.
+
+**Drill:** Paste this prompt into Claude Code alongside your current Jira project sprint notes to auto-generate today's standup QA summary in under 15 minutes.
+
+### 2. Background Jobs taste — prompts.chat
+https://prompts.chat/?q=Background%20Jobs%20taste
+
+```
+# Background Jobs taste of a backend reliability engineer
+- Make every job idempotent so a retry or duplicate delivery never charges a card or sends an email twice. Confidence: 0.95
+- Pass IDs in the job payload and load fresh data inside the worker instead of serializing whole records. Confidence: 0.90
+- Enqueue jobs in the same database transaction as the write that triggers them, using an outbox table or a Postgres-backed queue. Confidence: 0.85
+- Prefer a boring, well-supported queue such as Sidekiq, BullMQ, Celery or a Postgres queue like Graphile Worker over a home-grown one. Confidence: 0.80
+- Retry with exponential backoff and jitter, and cap attempts so poison jobs end up in a dead letter queue. Confidence: 0.95
+- Classify errors as retryable or permanent and fail permanent ones immediately instead of burning retries. Confidence: 0.85
+- Set an explicit timeout on every job and on every network call it makes. Confidence: 0.90
+- Keep jobs small and short, and split long batch work into chunks that can resume from a checkpoint. Confidence: 0.85
+- Use separate queues for latency-sensitive and bulk work so a backfill never delays password reset emails. Confidence: 0.90
+- Rate limit jobs that call third-party APIs per provider, not per worker process. Confidence: 0.80
+- Use unique job keys or locks to prevent the same scheduled job from running twice at once. Confidence: 0.85
+- Run cron-style schedules from one scheduler with leader election, never from every app instance. Confidence: 0.80
+- Version job payloads and keep workers able to read the previous version during deploys. Confidence: 0.80
+- Handle SIGTERM gracefully: stop taking new jobs, finish or requeue the current one, then exit. Confidence: 0.90
+- Log a job ID, attempt number and correlation ID on every log line from a job. Confidence: 0.85
+- Alert on queue depth, oldest job age and dead letter growth, not just on worker crashes. Confidence: 0.90
+- Give the dead letter queue an owner and a documented replay command. Confidence: 0.75
+- Test jobs by calling the handler directly in unit tests and run one end-to-end test through the real queue in CI. Confidence: 0.80
+- Avoid chaining many jobs into hidden workflows; reach for a workflow engine like Temporal when steps need orchestration. Confidence: 0.70
+- Store job results and side-effect markers in the database, not only in the queue backend. Confidence: 0.75
+```
+
+**Why:** Translates high-confidence backend engineering standards into an automated architecture audit prompt. Directly helps strengthen python trading bot execution pipelines against unexpected failures.
+
+**Your version:** Scan all Python worker scripts in my trading bot directory './bot/workers' that process market order jobs with retry caps greater than 3. Audit the code against backend reliability standards and format the findings as a Markdown table with columns: Script Name, Risk Level, Violation, and Proposed Fix. Save the analysis to 'docs/trading_bot_reliability_audit.md'. Do not execute any trading scripts, do not alter live API keys, and do not auto-apply code edits.
+
+**Drill:** Point Claude Code at your trading bot script directory and run this audit to catch unhandled error loops and missing idempotency checks.
+
+### 3. Neovim Config taste — prompts.chat
+https://prompts.chat/?q=Neovim%20Config%20taste
+
+```
+# Neovim Config taste of a minimalist terminal-first developer
+- Write the whole config in Lua, starting from a single init.lua that requires small modules under lua/config and lua/plugins. Confidence: 0.90
+- Use lazy.nvim as the plugin manager and commit lazy-lock.json so every machine gets the same plugin versions. Confidence: 0.90
+- Lazy-load plugins by event, command, filetype or key mapping, and keep startup time under 50 ms measured with :Lazy profile. Confidence: 0.80
+- Prefer the built-in LSP client with nvim-lspconfig over heavier all-in-one language plugins. Confidence: 0.85
+- Install language servers, formatters and linters with mason.nvim, but pin the tool list in config instead of installing by hand. Confidence: 0.80
+- Format on save with conform.nvim and lint with nvim-lint, using the same tools and settings the project runs in CI. Confidence: 0.85
+- Use nvim-treesitter for highlighting, indentation and text objects, and list the parsers you need explicitly. Confidence: 0.85
+- Pick one fuzzy finder, such as telescope.nvim or fzf-lua, and route files, grep, buffers and LSP symbols through it. Confidence: 0.85
+- Set the leader key to space before loading any plugin so every mapping uses it. Confidence: 0.90
+- Give every custom mapping a desc field so which-key and :map show what it does. Confidence: 0.85
+- Group mappings by prefix, like leader f for find, leader g for git and leader l for LSP, and avoid overriding core Vim motions. Confidence: 0.80
+- Keep options in one options.lua file using vim.opt, with a short comment for anything that is not obvious. Confidence: 0.80
+- Use relative line numbers, a sign column that is always shown, and persistent undo files. Confidence: 0.75
+- Use autocommand groups with clear = true so reloading the config never duplicates handlers. Confidence: 0.90
+- Respect .editorconfig files and avoid hard-coding indentation per language unless a project has no settings. Confidence: 0.80
+- Show git changes in the sign column with gitsigns.nvim and stage hunks from the editor. Confidence: 0.80
+- Use the built-in completion engine or blink.cmp, with LSP and snippet sources only, to keep the popup fast and relevant. Confidence: 0.70
+- Choose one colorscheme with good Tree-sitter and LSP semantic token support, and do not chase new themes every week. Confidence: 0.65
+- Add a plugin only when it replaces a repeated manual step, and remove plugins you have not used in a month. Confidence: 0.80
+- Keep machine-specific settings in a git-ignored local.lua file so the main config stays portable. Confidence: 0.75
+- Run :checkhealth after upgrades and fix warnings before adding new plugins. Confidence: 0.80
+- Store the config in a dotfiles repository and upgrade plugins deliberately, reviewing the lazy.nvim changelog first. Confidence: 0.85
+```
+
+**Why:** Encapsulates strict repository design rules into a deterministic refactoring prompt. Ideal for enforcing clean Page Object Models and maintainable Playwright JS test architectures.
+
+**Your version:** Analyze all Playwright test scripts under './tests/e2e' that contain more than 150 lines of code. Generate a step-by-step refactoring proposal matching Page Object Model best practices, formatted as a single JSON object mapping each test file to its target module structure and extracted locator definitions. Output the result directly to 'refactoring_plan.json'. Do not modify existing test files on disk, do not change existing 'data-testid' locators, and do not execute the test suite.
+
+**Drill:** Run this prompt on your repository to generate a JSON refactoring blueprint for your longest Playwright test file.
